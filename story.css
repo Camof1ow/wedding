@@ -1,0 +1,537 @@
+/* The reel: one pinned screen that plays hero → "Save the Date" → rings → venue map as the page scrolls.
+   main.mjs writes transform / opacity / visibility inline; this file holds layout and the look. */
+
+.film { position: relative; height: 1650svh }
+.screen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fbf3ea;
+}
+.hero, .door-view, .glow, #envelope, .motes, .rings-page, .page-paper { position: absolute; inset: 0 }
+.hero { isolation: isolate }
+
+/* ---- hero: envelope, names, and the garden walk behind them ------------------------------------ */
+/* The photo behind the door is what you see once through it, not a cover: hidden until the garden's
+   first frame (or a 3D failure, or reduced motion), with the garden fading in over ivory. */
+.garden-loading .door-view { visibility: hidden }
+.garden-loading .hero, .garden-view { background: radial-gradient(ellipse at 50% 42%, #fffaf3, #f3e4da 72%, #ead6cb) }
+.door-photo { width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 50% 50%; transform: none }
+
+.garden-view {
+  --focus: 0;
+  --indoors: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.garden-view .garden-canvas {
+  opacity: 1;
+  filter: blur(calc((1 - var(--focus)) * clamp(3px, .29vw, 7.5px))) brightness(calc(.83 + var(--focus) * .17));
+  scale: calc(1.045 - .045 * var(--focus));
+}
+.garden-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 44%, rgba(255, 250, 244, .06) 2%, rgba(253, 238, 232, .42) 78%),
+    linear-gradient(rgba(255, 248, 243, .5), transparent 28%, rgba(251, 234, 226, .3) 65%, rgba(250, 232, 224, .62));
+}
+.garden-view.painted::after { opacity: calc(1 - .83 * var(--focus) - .17 * var(--indoors)) }
+.garden-view.painted .garden-canvas { animation: garden-fade-in .72s ease-out backwards }
+.garden-view.painted.seen .garden-canvas { animation: none }
+@keyframes garden-fade-in { 0% { opacity: 0 } 100% { opacity: 1 } }
+
+.glow {
+  background: radial-gradient(ellipse 41% 75% at 50% 47%, rgba(255, 214, 222, .35), transparent 76%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+h1 {
+  position: absolute;
+  inset: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 min(9vw, 18svh)/1 'Song Myung', serif;
+  letter-spacing: .02em;
+  color: #5b3b34;
+  user-select: none;
+}
+h1 span {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  white-space: nowrap;
+  text-shadow: 0 .02em .1em rgba(255, 250, 244, .85), 0 .06em .5em rgba(255, 240, 232, .6);
+}
+/* Near-square and tall screens set the two names vertically, one down each side. */
+@media (min-aspect-ratio: 17/20) and (max-aspect-ratio: 13/10) {
+  h1 { inset: 0 8% !important; font-size: min(14vw, 15svh) }
+  h1 span { writing-mode: vertical-lr; text-orientation: upright; letter-spacing: .04em; margin-bottom: .15em }
+}
+@media (min-aspect-ratio: 13/10) and (max-aspect-ratio: 8/5) {
+  h1 { inset: 0 3%; font-size: 9vw }
+}
+@media (max-aspect-ratio: 17/20) {
+  h1 { inset: 0 4.2%; align-items: center; font-size: min(17.8vw, 13.6svh) }
+  h1 span { writing-mode: vertical-lr; text-orientation: upright; letter-spacing: .04em; margin-bottom: .19em }
+}
+
+#envelope { width: 100%; height: 100%; pointer-events: none }
+.envelope-still { position: absolute; left: 50%; top: 50%; width: 86.1111svh; translate: -50% -50%; pointer-events: none }
+.envelope-3d .envelope-still { display: none }
+@media (max-aspect-ratio: 17/20) {
+  .envelope-still { top: 53.7%; width: min(118.46vw, 91.278svh) }
+}
+
+/* Motes drifting up through the hero; main.mjs places 58 of them. */
+.motes { overflow: hidden; pointer-events: none }
+.motes i {
+  position: absolute;
+  bottom: -4%;
+  display: block;
+  border-radius: 50%;
+  background: #fff6e6;
+  box-shadow: 0 0 7px #ffd6c2;
+  opacity: 0;
+  animation: mote-rise linear infinite;
+  animation-duration: var(--duration);
+  animation-delay: var(--delay);
+}
+@keyframes mote-rise {
+  0%, 100% { opacity: 0 }
+  20% { opacity: var(--intensity) }
+  65% { opacity: calc(var(--intensity) * .65) }
+  100% { transform: translate3d(var(--offset), -100svh, 0) }
+}
+html:has(#sheet[open]) .motes i { animation-play-state: paused }
+
+/* "초대장 열기" with a bobbing arrow. */
+.hero-cta {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(26px, 4.1svh, 60px);
+  display: flex;
+  align-items: end;
+  pointer-events: none;
+}
+.hero-cta button { pointer-events: auto }
+.open-invite {
+  position: absolute;
+  left: 50%;
+  bottom: -1svh;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.open-invite span { padding-left: .18em; font: 400 clamp(16px, 1.33vw, 24px) 'Song Myung', serif; letter-spacing: .18em }
+.open-invite svg { width: 30px; height: 24px; transform: rotate(90deg); animation: hint-bob 1.9s ease-in-out infinite }
+@keyframes hint-bob { 50% { transform: translateY(8px) rotate(90deg) } }
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .hero-cta { bottom: 4svh }
+  .open-invite { gap: 8px }
+  .open-invite span { font-size: 15px }
+}
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 17/20) {
+  .open-invite span { display: none }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .open-invite { bottom: 0 }
+  .open-invite span { display: none }
+}
+
+/* ---- "Save the Date": the photo corridor (prints.mjs) and the lockup ------------------------------ */
+.save-date {
+  --letter: 1;
+  --brush: 1;
+  --copy: 1;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 3.3vw clamp(36px, 9svh, 145px);
+  text-align: center;
+  color: var(--ink);
+  background: linear-gradient(0deg, rgba(255, 249, 244, .94) 0%, rgba(253, 237, 231, .8) 17%, rgba(250, 228, 224, .32) 47%, transparent 71%);
+  opacity: 0;
+  pointer-events: none;
+}
+.save-date::before, .save-date::after { content: ""; position: absolute; inset: 0; pointer-events: none }
+.save-date::before {
+  opacity: var(--depth-shade, 0);
+  background: radial-gradient(ellipse at 49% 40%, rgba(255, 247, 242, .22), rgba(252, 237, 231, .48) 48%, rgba(250, 231, 225, .72) 100%);
+}
+.save-date::after {
+  z-index: 1;
+  background: linear-gradient(to top, rgba(255, 247, 242, .5) 4%, rgba(251, 233, 227, .38) 21%, transparent 41%);
+}
+.lockup {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5.2vw, 95px);
+  width: min(89vw, 158svh, 1680px);
+}
+.save-date h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .165em;
+  margin: 0;
+  font: 400 min(8.75vw, 15.4svh, 164px)/1 Anton, sans-serif;
+  letter-spacing: -.032em;
+  white-space: nowrap;
+  color: #4a302a;
+  text-shadow: 0 .03em .2em rgba(255, 250, 245, .75);
+}
+/* The handwritten "Save" wipes in from the left as --brush goes 0 → 1. */
+.save-date h2 .script {
+  width: 2.36em;
+  height: auto;
+  margin-right: -.22em;
+  overflow: visible;
+  rotate: -4deg;
+  translate: 0 -.1em;
+  clip-path: inset(0 calc((1 - var(--brush)) * 101%) 0 0);
+  filter: drop-shadow(0 .016em .033em #380c078c);
+}
+.save-date h2 em {
+  font: italic 400 .443em/.88 Cormorant, Georgia, serif;
+  letter-spacing: -.064em;
+  rotate: -7deg;
+  translate: 0 -.02em;
+  opacity: var(--letter);
+}
+.save-date h2 span { display: block; opacity: var(--letter); translate: 0 calc((1 - var(--letter)) * 27%) }
+.date-copy { text-align: left; opacity: var(--copy); translate: 0 calc((1 - var(--copy)) * 14%) }
+.save-date .date-copy p {
+  margin: 0 0 .65em;
+  font: 450 clamp(15px, 1.18vw, 23px)/1.73 Pretendard, sans-serif;
+  letter-spacing: -.018em;
+  white-space: nowrap;
+  color: var(--ink);
+  text-wrap: initial;
+  text-shadow: 0 1px 6px rgba(255, 250, 245, .9);
+}
+.date-copy button.link { gap: 1em; font: 600 clamp(15px, 1.1vw, 22px)/1.18 Pretendard, sans-serif }
+@media (max-width: 995px), (max-aspect-ratio: 6/5) {
+  .save-date { padding-bottom: clamp(40px, 8svh, 96px) }
+  .lockup { flex-direction: column; gap: clamp(18px, 3.2svh, 39px); width: 100% }
+  .save-date h2 { font-size: min(13.9vw, 14.1svh) }
+  .date-copy { text-align: center }
+  .save-date .date-copy p { font-size: clamp(13px, 3.72vw, 19px) }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .save-date { padding-bottom: 6svh }
+  .lockup { flex-direction: row; gap: 4vw; width: 100% }
+  .save-date h2 { font-size: min(8.46vw, 14svh) }
+  .date-copy { text-align: left }
+  .save-date .date-copy p { margin: 0; font-size: min(2vw, 15px) }
+  .date-copy button.link { font-size: 14px }
+}
+@media (max-width: 360px) { .save-date .date-copy p { font-size: 3.7vw } }
+
+html:not(:lang(ko)) .save-date .date-copy p { white-space: normal; line-height: 1.55; font-size: clamp(14px, 1.14vw, 22px); text-wrap: balance }
+html:not(:lang(ko)) .date-copy { max-width: 33vw }
+@media (max-width: 995px), (max-aspect-ratio: 6/5) {
+  html:not(:lang(ko)) .date-copy { max-width: min(92vw, 530px) }
+  html:not(:lang(ko)) .save-date .date-copy p { font-size: clamp(13px, 3.46vw, 18px) }
+  html:not(:lang(ko)) .save-date { padding-bottom: 6svh }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  html:not(:lang(ko)) .date-copy { max-width: 42vw }
+  html:not(:lang(ko)) .save-date .date-copy p { font-size: min(1.9vw, 14px) }
+}
+
+/* Photo planes. --axis is the vanishing line, kept above the lockup on every screen shape. */
+.corridor {
+  --axis: 38%;
+  --look-x: 0;
+  --look-y: 0;
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: 50% var(--axis);
+  mask-image: linear-gradient(180deg, #0004, #000 16%, #000 57%, transparent 85%);
+}
+@media (max-aspect-ratio: 6/5), (max-width: 995px) {
+  .corridor { --axis: 33%; mask-image: linear-gradient(#0005, #000 15%, #000 48%, transparent 70%) }
+}
+@media (max-aspect-ratio: 2/3) {
+  .corridor { --axis: 34%; mask-image: linear-gradient(#0004, #000 17%, #000 50%, transparent 74%) }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .corridor { --axis: 39%; mask-image: linear-gradient(#0003, #000 24%, #000 52%, transparent 82%) }
+}
+.hanging { position: absolute; top: var(--axis); left: 50%; backface-visibility: hidden; pointer-events: auto }
+.hanging[inert] { pointer-events: none }
+.hanging span, .hanging img { position: relative; display: block; width: 100% ; height: 100% }
+.hanging span {
+  background: #30170a;
+  box-shadow: 0 4px 7px #08040152, 0 24px 46px -4px #0b0402a8;
+  /* Parallax from the pointer (prints.mjs sets --look-x/y; --sensitivity is larger for nearer prints). */
+  transform: translate3d(calc(var(--look-x) * var(--sensitivity) * -1.84vw), calc(var(--look-y) * var(--sensitivity) * -1.6vh), 0);
+  transition: transform .83s var(--ease);
+}
+.hanging span::before, .hanging span::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none }
+.hanging span::before { background: #fbf1ea; opacity: calc(1 - var(--light)); transition: opacity .32s }
+.hanging span::after { background: linear-gradient(135deg, #ffd1a919, transparent 46%); box-shadow: inset 0 0 0 1px #ffe2b653 }
+.hanging img { object-fit: cover }
+@media (hover: hover) and (pointer: fine) {
+  .hanging:is(:hover, :focus-visible) span::before { opacity: 0 }
+  .hanging:hover span { transform: scale(1.047); transition-duration: .36s }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hanging span { animation: print-sway var(--period) var(--phase) ease-in-out infinite }
+  @keyframes print-sway {
+    0%, 100% { translate: -2.6% -3.5%; rotate: -1.3deg }
+    34% { translate: 2.7% 3.8%; rotate: 1.6deg }
+    68% { translate: 3.8% -1.4%; rotate: -.4deg }
+  }
+  /* The door photo drifts slowly while the corridor plays, and follows the pointer a little. */
+  .door-view { --room-presence: 0; transition: translate .86s var(--ease) }
+  .door-view.drifting { translate: calc(var(--room-presence) * var(--look-x, 0) * -3vw) calc(var(--room-presence) * var(--look-y, 0) * -2vh) }
+  .door-view.drifting .door-photo { animation: door-photo-drift 16s ease-in-out infinite }
+  @keyframes door-photo-drift {
+    0%, 100% { scale: 1; translate: 0 }
+    40% { scale: calc(1 + .07 * var(--room-presence)); translate: calc(-2.4% * var(--room-presence)) calc(-1% * var(--room-presence)) }
+    70% { scale: calc(1 + .045 * var(--room-presence)); translate: calc(2% * var(--room-presence)) calc(1.1% * var(--room-presence)) }
+  }
+  html:has(#sheet[open]) :is(.hanging span, .door-view .door-photo) { animation-play-state: paused }
+}
+
+/* ---- rings: a paper page with florals, the 3D rings, two photographs ------------------------------- */
+.rings-page {
+  --lp: min(46svh, 36vw); /* ring plate size */
+  --axis: 41%;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  color: #260f09;
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 1/1) { .rings-page { --lp: min(38svh, 58vw); --axis: 43% } }
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) { .rings-page { --axis: 40% } }
+
+.page-paper {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 56% 71%, #fdf1d3 8%, #f4dfb7 67%, #dbac72 121%);
+}
+.page-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('art/fibres.webp') 0 0/242px 210px repeat;
+  opacity: .22;
+  pointer-events: none;
+}
+.page-paper .garden-canvas { opacity: .84; mix-blend-mode: multiply }
+/* Slanted light across the page. */
+.page-paper .sheen {
+  position: absolute;
+  inset: -18%;
+  background:
+    linear-gradient(122deg, #5b280334 9%, #7e452216 24%, transparent 24.2%, transparent 53%, #8f562313 53.4%, #9861341e 61%, transparent 61.4%, transparent 69%, #4b190319 70%),
+    linear-gradient(33deg, #94461923 21%, transparent 45%);
+  filter: blur(8px);
+}
+/* Watercolor rose sprays in two corners (the same art frames the gift accounts as .gift-spray). */
+.page-paper .spray, .gift-spray {
+  position: absolute;
+  background: url('art/floral-spray.webp') top left / 100% 100% no-repeat;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.page-paper .spray { top: -12%; left: -5%; width: min(46vw, 82svh); aspect-ratio: 686/890; opacity: .55; filter: none }
+.page-paper .spray:nth-child(2) { top: -27%; left: 104%; width: min(40vw, 68svh); scale: -1 1; opacity: .42 }
+@media (max-aspect-ratio: 1/1) {
+  .page-paper .spray { top: -3%; left: -10%; width: 60vw }
+  .page-paper .spray:nth-child(2) { top: 0; left: 108%; width: 44vw }
+}
+/* Peony garland along the bottom edge. */
+.page-paper .garland {
+  position: absolute;
+  left: -2%;
+  bottom: -4%;
+  width: 104%;
+  height: clamp(24svh, 23vw, 36svh);
+  background: url('art/floral-garland.webp') center bottom/100% auto no-repeat;
+  opacity: .9;
+}
+@media (max-aspect-ratio: 1/1) { .page-paper .garland { left: -25%; bottom: -2.5%; width: 150%; height: 21svh } }
+@media (max-height: 600px) { .page-paper .garland { bottom: -6% } }
+@media (min-aspect-ratio: 1/1) and (max-height: 760px) { .page-paper .garland { bottom: -7% } }
+/* Wide screens: a short repeating border under the copy. */
+@media (min-aspect-ratio: 1/1) {
+  .page-paper .garland { bottom: -1%; height: 13svh; background-size: auto 100%; background-repeat: repeat-x }
+}
+
+.ring-plate, .side-photo { position: absolute; left: 50%; top: var(--axis); translate: -50% -50% }
+.ring-plate { width: var(--lp); aspect-ratio: 1; pointer-events: none }
+.ring-turn { position: absolute; inset: 0; will-change: transform }
+.ring-canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 22px 26px #5a35184d) }
+
+.side-photos { position: absolute; inset: 0; perspective: 1300px }
+.side-photo {
+  width: min(31vw, 54svh);
+  aspect-ratio: 1.29;
+  padding: clamp(6px, .68vw, 14px);
+  background: linear-gradient(130deg, #fef8e8, #fffef8 48%, #f8efda);
+  box-shadow: 0 1px 1px #fffff7, 0 2px #bdaa85, 0 4px 5px #49290735, 2px 14px 22px #5d301940, 7px 36px 56px #5d35152b;
+  transition: scale .55s var(--ease), rotate .5s var(--ease);
+}
+.side-photo:hover { scale: 1.06 }
+.side-photo.left:hover { rotate: 3deg }
+.side-photo.right:hover { rotate: -3deg }
+.side-photo img { height: 100%; object-fit: cover }
+.side-photo.left img { object-position: 38% center }
+/* A sheen over prints and gallery slides that brightens on hover. */
+.side-photo::after, .slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, #fffce5a8, transparent 37%, #ffeaca0d 76%, #fff8e548);
+  opacity: .23;
+  pointer-events: none;
+  transition: opacity .45s var(--ease);
+}
+.side-photo:hover::after, .slide:hover::after { opacity: .48 }
+@media (max-aspect-ratio: 1/1) { .side-photo { width: 42vw; aspect-ratio: .74 } }
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) { .side-photo { height: min(54vw, 36svh); aspect-ratio: auto } }
+
+.rings-copy { position: absolute; left: 0; right: 0; top: 71%; text-shadow: 0 1px 1px #ffffe1ad; pointer-events: none }
+.rings-copy h2, .gifts-card h2 { font: 400 min(6vw, 10.4svh)/1.05 'Song Myung', serif; letter-spacing: -.061em }
+.rings-copy p, .gifts-card p, .slide-caption {
+  margin: clamp(12px, 2svh, 34px) auto 0;
+  font-size: clamp(16px, 1.34vw, 25px);
+  font-weight: 480;
+  line-height: 1.65;
+  letter-spacing: -.028em;
+}
+.rings-copy p { color: #55280f }
+@media (max-aspect-ratio: 1/1) {
+  .rings-copy { top: 68% }
+  .rings-copy h2 { font-size: 9.2vw }
+  .rings-copy p, .gifts-card p { font-size: clamp(14px, 3.68vw, 21px) }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .rings-copy { top: 66% }
+  .rings-copy p { margin: 8px auto 0; font-size: 14px; line-height: 1.33 }
+}
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  .rings-copy { top: 69% }
+  .rings-copy h2 { font-size: min(8vw, 7.3svh) }
+  .rings-copy p { margin-top: 1.5svh }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 760px) {
+  .rings-copy { top: 70% }
+  .rings-copy h2 { font-size: min(6vw, 9svh) }
+  .rings-copy p { margin-top: 1.6svh; line-height: 1.42 }
+}
+html:lang(en) .rings-copy h2 { font-size: min(6.4vw, 9svh) }
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  html:lang(en) .rings-copy h2 { font-size: min(10vw, 7svh) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-paper .sheen { animation: sheen-sway 7s ease-in-out infinite alternate }
+  .page-paper .spray { animation: spray-sway 8.3s ease-in-out alternate infinite }
+  .page-paper .spray:nth-child(2) { animation-duration: 10s; animation-delay: -4s }
+  @keyframes sheen-sway { from { rotate: -4.5deg; opacity: .73 } to { rotate: 4deg; opacity: 1 } }
+  @keyframes spray-sway { 0% { rotate: -3deg } 45% { rotate: 3.5deg } 65% { rotate: 1.4deg } 100% { rotate: 4deg } }
+  html:has(#sheet[open]) .page-paper .spray { animation-play-state: paused }
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  .side-photos, .ring-turn, .sheen { transition: translate .56s cubic-bezier(.22, .73, .22, 1) }
+}
+
+/* ---- venue: illustrated street map (venue-map.mjs) with date, place and map links --------------- */
+.venue-page {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: #3d2b26;
+  background: #fbf3ea;
+  visibility: hidden;
+}
+.map-art, .map-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.map-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 50%, #fbf3eaeb 68%); pointer-events: none }
+.venue {
+  position: absolute;
+  inset: 0 5% 0 auto;
+  width: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 3svh;
+  text-align: center;
+}
+.venue .when { margin: 0; font: 500 clamp(16px, 1.35vw, 27px)/1.3 Pretendard, sans-serif; letter-spacing: -.02em; color: #b9585c }
+.venue h2 { margin: 2.2svh 0 0; font: 400 min(5.4vw, 10svh)/1.05 'Song Myung', serif; letter-spacing: -.06em }
+.venue .where { margin: 2svh 0 0; font-size: clamp(15px, 1.15vw, 22px); font-weight: 480; letter-spacing: -.02em; color: #6f5a53 }
+.venue .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 3.4svh }
+.venue .go a {
+  padding: .62em 1.1em;
+  border: 1px solid #c8676a66;
+  border-radius: 999px;
+  color: #7a4a44;
+  background: #fffaf5d9;
+  font-size: clamp(13px, .95vw, 16px);
+  font-weight: 560;
+}
+.venue .go a:hover { color: #fff8ec; background: var(--rose) }
+.venue .link { margin-top: 3svh; gap: 36px }
+@media (max-aspect-ratio: 109/100) {
+  .map-art::after { background: linear-gradient(180deg, transparent 50%, #fbf3eaee 62%) }
+  .venue { inset: 59% 0 auto; width: 100%; height: 39%; padding: 0 4vw }
+  .venue .when { font-size: min(4.4vw, 2.4svh) }
+  .venue h2 { margin-top: 1.2svh; font-size: min(10vw, 6.4svh) }
+  .venue .where { margin-top: 1.1svh; font-size: min(3.9vw, 2.2svh) }
+  .venue .go { gap: 8px; margin-top: 2svh }
+  .venue .link { margin-top: 1.4svh; min-height: 42px }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .venue { padding-top: 9svh }
+  .venue .link { margin-top: 1.4svh; min-height: 35px; font-size: 14px }
+}
+
+/* ---- reduced motion: the reel becomes ordinary stacked sections --------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .film { height: auto }
+  .screen { position: relative; height: auto }
+  .hero { position: relative; height: 180svh; overflow: hidden }
+  .door-view { height: 100% }
+  .door-photo { filter: brightness(.48) blur(4px) }
+  h1 { height: 100svh }
+  .envelope-still { top: 50svh }
+  #envelope, .motes { display: none }
+  .hero-cta { bottom: 86svh }
+  .save-date { --depth-shade: .9; top: 100svh; opacity: 1; pointer-events: auto }
+  .save-date .lockup { opacity: 1 }
+  .hanging span { transform: none !important }
+  .rings-page { position: relative; height: 100svh; min-height: 500px; overflow: hidden; visibility: visible }
+  .side-photo.left { transform: translateX(-28vw) rotate(-8deg) }
+  .side-photo.right { transform: translateX(28vw) rotate(8deg) }
+  .venue-page { position: relative; display: flex; flex-direction: column; align-items: center; padding: 70px 0 9svh; visibility: visible }
+  .map-art { position: relative; width: 100%; height: 58svh; min-height: 320px }
+  .map-art::after { display: none }
+  .venue { position: relative; inset: auto; width: 98%; height: auto; padding-top: 3svh }
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fbf3ea">
+  <meta name="robots" content="noindex, nofollow">
+  <title>전지만 · 안정우 결혼합니다</title>
+  <meta name="description" content="2027년 7월 31일 토요일 오전 11시 30분, 빌라드지디 논현">
+  <link rel="icon" href="art/monogram.svg" type="image/svg+xml">
+  <link rel="preload" href="type/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="sections.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+  <script type="module" src="main.mjs"></script>
+</head>
+<body class="garden-loading">
+  <svg class="defs" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 32 22"><path d="M0 11h30M19 1l11 10-11 10"/></symbol>
+    <symbol id="cross" viewBox="0 0 22 22"><path d="M3 3l16 16M3 19L19 3"/></symbol>
+  </svg>
+
+  <!-- Top bar: shown once the walk reaches "Save the Date" (main.mjs). -->
+  <header class="topbar" inert>
+    <button class="logo" data-jump="start" aria-label="처음으로"><img src="art/monogram.svg" alt=""></button>
+    <div class="chapters" role="navigation" aria-label="청첩장">
+      <button data-jump="story">우리 이야기</button>
+      <button data-jump="photos">갤러리</button>
+      <button data-jump="venue">예식 안내</button>
+      <button data-jump="gifts">마음 전하실 곳</button>
+      <button data-jump="guestbook">방명록</button>
+    </div>
+    <button class="route-btn" data-window="directions">오시는 길</button>
+    <div class="locale">
+      <button class="locale-toggle" aria-label="Language" aria-controls="languages" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
+        <span>Language</span><b>KO</b>
+        <svg viewBox="0 0 14 8"><path d="m1 1 6 6 6-6"/></svg>
+      </button>
+      <div id="languages" class="locale-list" hidden>
+        <button lang="ko" data-lang="ko">한국어</button>
+        <button lang="en" data-lang="en">English</button>
+        <button lang="ja" data-lang="ja">日本語</button>
+        <button lang="zh-Hans" data-lang="zh-Hans">简体中文</button>
+      </div>
+    </div>
+    <button class="menu-btn" aria-label="전체 메뉴 열기" data-window="menu"><i></i><i></i></button>
+  </header>
+
+  <button class="bgm" aria-pressed="false" aria-label="배경음악 재생"><span class="bgm-meter"><i></i><i></i><i></i><i></i><i></i></span>BGM <b>OFF</b></button>
+
+  <!-- The 3D garden behind the sections after the film (backdrop.mjs). -->
+  <div id="garden" aria-hidden="true"></div>
+
+  <main id="start">
+    <!-- The film: a tall block whose scroll position plays the pinned screen (main.mjs). -->
+    <div class="film">
+      <div class="screen">
+        <div class="hero">
+          <div class="door-view"><img class="door-photo" src="art/wedding/hero.jpg" alt="꽃 장식 문 앞에 선 두 사람"></div>
+          <div class="garden-view" aria-hidden="true"></div>
+          <div class="glow"></div>
+          <h1 aria-label="전지만 안정우"><span>전지만</span><span>안정우</span></h1>
+          <div class="envelope-still"><img src="art/envelope.webp" alt="" width="1240" height="1440" style="height:auto" fetchpriority="high"></div>
+          <canvas id="envelope" aria-hidden="true"></canvas>
+          <div class="motes"></div>
+          <div class="hero-cta">
+            <button class="open-invite" data-jump="walk" aria-label="정원을 지나 초대장 열기"><span>초대장 열기</span><svg><use href="#arrow"/></svg></button>
+          </div>
+          <section class="save-date" aria-label="결혼 소식">
+            <div class="corridor"></div>
+            <div class="lockup">
+              <h2 aria-label="Save the Date, 저희 결혼합니다">
+                <img class="script" src="art/save.svg" alt="Save">
+                <em>the</em>
+                <span>DATE</span>
+              </h2>
+              <div class="date-copy">
+                <p>2027년 7월 31일 토요일,<br>저희 두 사람이 결혼합니다.</p>
+                <button class="link" data-window="story">우리 이야기<svg><use href="#arrow"/></svg></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="rings-page" aria-label="두 사람의 약속">
+          <div class="page-paper" aria-hidden="true">
+            <i class="spray"></i><i class="spray"></i><i class="sheen"></i><i class="garland"></i>
+          </div>
+          <div class="side-photos">
+            <button class="side-photo left" data-window="gallery" data-page="17" aria-label="분홍 꽃 사이의 신부 크게 보기"><img src="art/wedding/17.jpg" alt="분홍 꽃 사이의 신부"></button>
+            <button class="side-photo right" data-window="gallery" data-page="18" aria-label="주황 벽 앞에서 안은 두 사람 크게 보기"><img src="art/wedding/18.jpg" alt="주황 벽 앞에서 안은 두 사람"></button>
+          </div>
+          <div class="ring-plate" aria-hidden="true">
+            <div class="ring-turn"><canvas class="ring-canvas"></canvas></div>
+          </div>
+          <div class="rings-copy">
+            <h2>두 사람의 약속</h2>
+            <p>서로의 손에 끼워 줄 작은 반지 하나,<br>그 약속의 날에 함께해 주세요.</p>
+          </div>
+        </section>
+
+        <section class="venue-page" aria-label="예식장 안내">
+          <div class="map-art" aria-hidden="true"><canvas></canvas></div>
+          <div class="venue">
+            <p class="when">2027년 7월 31일 토요일 오전 11시 30분</p>
+            <h2>빌라드지디 논현</h2>
+            <p class="where">서울 강남구 언주로126길 23 · 1층 단독홀</p>
+            <div class="go">
+              <a href="https://map.naver.com/p/entry/place/1867298336" target="_blank" rel="noopener">네이버 지도</a>
+              <a href="https://map.kakao.com/link/map/%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84,37.5140951,127.0372695" target="_blank" rel="noopener">카카오맵</a>
+              <a href="tmap://route?goalname=%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%A7%80%EB%94%94%20%EB%85%BC%ED%98%84&amp;goalx=127.0372695&amp;goaly=37.5140951">티맵</a>
+            </div>
+            <button class="link" data-window="directions">오시는 길 <svg><use href="#arrow"/></svg></button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="photos" aria-label="웨딩 사진">
+      <div class="gallery">
+        <div class="gallery-backdrop" aria-hidden="true"></div>
+        <h2>우리의 순간들</h2>
+        <p class="slide-caption"></p>
+        <div class="track"></div>
+        <div class="slide-nav">
+          <button class="prev" aria-label="이전 사진"><svg><use href="#arrow"/></svg></button>
+          <button class="next" aria-label="다음 사진"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gifts" aria-labelledby="gifts-title">
+      <div class="gifts-photo"><img src="art/wedding/14.jpg" loading="lazy" alt=""></div>
+      <div class="gift-spray" aria-hidden="true"></div><div class="gift-spray far" aria-hidden="true"></div>
+      <div class="gifts-card">
+        <h2 id="gifts-title">마음 전하실 곳</h2>
+        <p class="gifts-note">참석이 어려우신 분들을 위해 계좌번호를 남깁니다.<br>너그러운 마음으로 양해 부탁드립니다.</p>
+        <!-- shortcut: lorem ipsum accounts (user asked for filler); replace bank, number and holder before sending. -->
+        <div class="accounts">
+          <details class="account-group">
+            <summary>신랑측 계좌번호</summary>
+            <ul>
+              <li><span>신랑 전지만</span><b>Lorem은행 000-0000-0000-00</b><button data-copy="Lorem은행 000-0000-0000-00">복사</button></li>
+              <li><span>아버지 Lorem Ipsum</span><b>Ipsum은행 000-000000-00-000</b><button data-copy="Ipsum은행 000-000000-00-000">복사</button></li>
+              <li><span>어머니 Dolor Sit</span><b>Dolor은행 000-00-000000</b><button data-copy="Dolor은행 000-00-000000">복사</button></li>
+            </ul>
+          </details>
+          <details class="account-group">
+            <summary>신부측 계좌번호</summary>
+            <ul>
+              <li><span>신부 안정우</span><b>Lorem은행 000-000-000000</b><button data-copy="Lorem은행 000-000-000000">복사</button></li>
+              <li><span>아버지 Amet Consectetur</span><b>Sit은행 000000-00-000000</b><button data-copy="Sit은행 000000-00-000000">복사</button></li>
+              <li><span>어머니 Adipiscing Elit</span><b>Amet은행 000-0000-0000</b><button data-copy="Amet은행 000-0000-0000">복사</button></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="guestbook" aria-label="방명록">
+      <div class="guestbook-still" aria-hidden="true"></div>
+      <div class="guestbook-card">
+        <div class="ring-badge"><img src="art/rings.webp" alt=""></div>
+        <h2>축하의 한마디</h2>
+        <p class="guest-intro">두 사람의 앞날에 따뜻한 한마디를 남겨 주세요.</p>
+        <form class="guest-form">
+          <textarea name="message" aria-label="축하 메시지" placeholder="축하 메시지 (300자까지)" maxlength="300" rows="2" required></textarea>
+          <input name="name" aria-label="이름" placeholder="이름" maxlength="20" autocomplete="name" required>
+          <button>남기기</button>
+          <p class="guest-status" role="status"></p>
+        </form>
+        <ul class="notes"></ul>
+        <button class="link" data-window="guestbook">방명록 전체 보기 <svg><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+
+    <section id="closing" aria-label="마지막 인사">
+      <div class="closing-photo"><img src="art/wedding/front.jpg" alt="문 앞에 선 두 사람" loading="lazy"></div>
+      <div class="farewell">
+        <h2>고맙습니다</h2>
+        <p>2027. 7. 31. 토요일 오전 11시 30분<br>빌라드지디 논현</p>
+        <div>
+          <button class="link share" hidden>공유하기 <svg><use href="#arrow"/></svg></button>
+          <button class="link copy-link">링크 복사 <svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-up window (windows.mjs) and its minimised chip. -->
+  <button id="sheet-dock" hidden aria-label="최소화한 창 복원"><img src="art/monogram.svg" alt=""><span></span></button>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-body">
+      <div class="sheet-bar">
+        <div class="sheet-dots">
+          <button class="close" aria-label="창 닫기" title="닫기" autofocus><span>×</span></button>
+          <button class="minimize" aria-label="창 최소화" title="최소화"><span>−</span></button>
+          <button class="zoom" aria-label="창 확대 또는 복원" title="확대 및 복원"><span>⤢</span></button>
+        </div>
+        <span class="sheet-grip"></span>
+        <h2 id="sheet-title"></h2>
+        <button class="sheet-back" aria-label="이전 화면" hidden><svg><use href="#arrow"/></svg></button>
+        <button class="sheet-close" aria-label="시트 닫기"><svg><use href="#cross"/></svg></button>
+      </div>
+      <div class="sheet-content"></div>
+    </div>
+  </dialog>
+  <div class="toast" role="status"></div>
+</body>
+</html>
